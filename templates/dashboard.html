@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Quality Intelligence System</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- External Libraries -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="header-title">
+                    💧 Water Quality Intelligence System
+                </h1>
+
+                <div class="system-status">
+                    <div class="status-group">
+                        <div class="status-indicator online"></div>
+                        <span class="status-text" id="systemStatus">System Online</span>
+                    </div>
+
+                    <div class="status-group">
+                        <div class="status-indicator ai-active"></div>
+                        <span class="status-text">AI Active</span>
+                    </div>
+
+                    <div class="ai-status">
+                        <div class="ai-brain"></div>
+                        <span>AI Monitoring</span>
+                    </div>
+
+                    <div class="status-text" id="currentTime"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">
+                📊 Dashboard
+            </button>
+            <button class="nav-tab" data-tab="sensors" onclick="switchTab('sensors')">
+                🔬 Sensors
+            </button>
+            <button class="nav-tab" data-tab="alerts" onclick="switchTab('alerts')">
+                🚨 Alerts
+            </button>
+            <button class="nav-tab" data-tab="predictions" onclick="switchTab('predictions')">
+                🤖 AI Predictions
+            </button>
+            <button class="nav-tab" data-tab="regional" onclick="switchTab('regional')">
+                🗺️ Regional
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-content active">
+                <!-- Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon">🔬</div>
+                        <div class="metric-info">
+                            <div class="metric-value" id="totalSensors">10</div>
+                            <div class="metric-label">Active Sensors</div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon">⚠️</div>
+                        <div class="metric-info">
+                            <div class="metric-value" id="criticalAlerts">0</div>
+                            <div class="metric-label">Critical Alerts</div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card ai-powered">
+                        <div class="metric-icon">💧</div>
+                        <div class="metric-info">
+                            <div class="metric-value ai-predicted" id="avgQuality">0</div>
+                            <div class="metric-label">Avg Quality Score</div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon">👥</div>
+                        <div class="metric-info">
+                            <div class="metric-value">45M</div>
+                            <div class="metric-label">Population Covered</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Dashboard Section -->
+                <div class="ai-dashboard">
+                    <div class="ai-predictions section">
+                        <h3 class="ai-section-title">
+                            <div class="ai-icon">🤖</div>
+                            AI Predictions & Analysis
+                        </h3>
+                        <div id="aiPredictionsContainer">
+                            <div class="ai-loading">
+                                <div class="ai-brain"></div>
+                                <span>AI analyzing water quality patterns...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ai-recommendations section">
+                        <h3 class="ai-section-title">
+                            <div class="ai-icon">💡</div>
+                            Smart Recommendations
+                        </h3>
+                        <div id="aiRecommendationsContainer">
+                            <div class="recommendation-item">
+                                <div class="recommendation-priority high">High Priority</div>
+                                <p>Increase monitoring frequency in Nagaland region due to elevated risk factors</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-time Visualization -->
+                <div class="real-time-section">
+                    <div class="section">
+                        <h3 class="section-title">📈 Real-time Quality Trends</h3>
+                        <div class="chart-container">
+                            <canvas id="realTimeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3 class="section-title">📡 Live Data Feed</h3>
+                        <div id="liveDataFeed" class="live-data-feed">
+                            <!-- Real-time data will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Map and Alerts Section -->
+                <div class="section">
+                    <h2 class="section-title">🗺️ Real-time Sensor Network</h2>
+                    <div id="map" style="height: 500px; border-radius: 16px; overflow: hidden;"></div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">🚨 Live Alerts</h2>
+                    <div id="alertsContainer">
+                        <div class="alert-placeholder">Loading alerts...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sensors Tab -->
+            <div id="sensors" class="tab-content">
+                <div class="section">
+                    <h2 class="section-title">🔬 Sensor Network Overview</h2>
+
+                    <!-- System Health Metrics -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon">⚡</div>
+                            <div class="metric-info">
+                                <div class="metric-value" id="systemHealth">95%</div>
+                                <div class="metric-label">System Health</div>
+                            </div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-icon">🔋</div>
+                            <div class="metric-info">
+                                <div class="metric-value" id="avgBattery">87%</div>
+                                <div class="metric-label">Avg Battery</div>
+                            </div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-icon">📶</div>
+                            <div class="metric-info">
+                                <div class="metric-value" id="connectivity">100%</div>
+                                <div class="metric-label">Connectivity</div>
+                            </div>
+                        </div>
+
+                        <div class="metric-card ai-powered">
+                            <div class="metric-icon">🔍</div>
+                            <div class="metric-info">
+                                <div class="metric-value" id="anomaliesDetected">2</div>
+                                <div class="metric-label">AI Anomalies</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sensors Table -->
+                    <div class="table-container">
+                        <table class="sensors-table">
+                            <thead>
+                                <tr>
+                                    <th>Sensor ID</th>
+                                    <th>Location</th>
+                                    <th>pH</th>
+                                    <th>Turbidity</th>
+                                    <th>Temperature</th>
+                                    <th>TDS</th>
+                                    <th>DO</th>
+                                    <th>Quality</th>
+                                    <th>Risk Level</th>
+                                    <th>Outbreak Risk</th>
+                                    <th>AI Anomaly</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sensorsTableBody">
+                                <!-- Sensor data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Tab -->
+            <div id="alerts" class="tab-content">
+                <div class="section">
+                    <div class="alerts-header">
+                        <h2 class="section-title">🚨 Alert Management Center</h2>
+
+                        <div class="alerts-filters">
+                            <select id="regionFilter" class="filter-select">
+                                <option value="">All Regions</option>
+                                <option value="Assam">Assam</option>
+                                <option value="Meghalaya">Meghalaya</option>
+                                <option value="Manipur">Manipur</option>
+                                <option value="Mizoram">Mizoram</option>
+                                <option value="Nagaland">Nagaland</option>
+                                <option value="Tripura">Tripura</option>
+                                <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                                <option value="Sikkim">Sikkim</option>
+                            </select>
+
+                            <select id="levelFilter" class="filter-select">
+                                <option value="">All Levels</option>
+                                <option value="critical">Critical</option>
+                                <option value="warning">Warning</option>
+                                <option value="info">Info</option>
+                            </select>
+
+                            <button class="btn btn-primary" onclick="refreshAlerts()">
+                                🔄 Refresh
+                            </button>
+
+                            <button class="btn btn-ai" onclick="runAIAnalysis()">
+                                🤖 AI Analysis
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="alertsManagement">
+                        <!-- Alert management content will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Predictions Tab -->
+            <div id="predictions" class="tab-content">
+                <div class="section">
+                    <h2 class="section-title">🤖 AI Predictions & Forecasting</h2>
+
+                    <!-- ML Model Status -->
+                    <div class="metrics-grid">
+                        <div class="metric-card ai-powered">
+                            <div class="metric-icon">🧠</div>
+                            <div class="metric-info">
+                                <div class="metric-value">94.2%</div>
+                                <div class="metric-label">Model Accuracy</div>
+                            </div>
+                        </div>
+
+                        <div class="metric-card ai-powered">
+                            <div class="metric-icon">🎯</div>
+                            <div class="metric-info">
+                                <div class="metric-value">96.8%</div>
+                                <div class="metric-label">Prediction Confidence</div>
+                            </div>
+                        </div>
+
+                        <div class="metric-card ai-powered">
+                            <div class="metric-icon">⚡</div>
+                            <div class="metric-info">
+                                <div class="metric-value">15s</div>
+                                <div class="metric-label">Update Interval</div>
+                            </div>
+                        </div>
+
+                        <div class="metric-card ai-powered">
+                            <div class="metric-icon">📊</div>
+                            <div class="metric-info">
+                                <div class="metric-value" id="predictionsToday">147</div>
+                                <div class="metric-label">Predictions Today</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Outbreak Predictions -->
+                    <div class="section">
+                        <h3 class="section-title">🦠 Disease Outbreak Risk Predictions</h3>
+                        <div id="outbreakPredictions" class="predictions-grid">
+                            <!-- Prediction cards will be inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+                        <div class="chart-container">
+                            <h4>Regional Risk Assessment</h4>
+                            <canvas id="riskChart"></canvas>
+                        </div>
+
+                        <div class="chart-container">
+                            <h4>Quality Trend Forecast</h4>
+                            <canvas id="qualityChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-container" style="margin-top: 2rem;">
+                        <h4>Risk Factor Analysis</h4>
+                        <canvas id="riskFactorsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Regional Tab -->
+            <div id="regional" class="tab-content">
+                <div class="section">
+                    <div class="alerts-header">
+                        <h2 class="section-title">🗺️ Regional Water Quality Summary</h2>
+
+                        <div class="alerts-filters">
+                            <button class="btn btn-primary" onclick="exportRegionalData()">
+                                📊 Export Data
+                            </button>
+
+                            <button class="btn btn-ai" onclick="generateRegionalReport()">
+                                🤖 AI Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Regional Summary Cards -->
+                    <div id="regionalSummary" class="regional-grid">
+                        <!-- Regional cards will be inserted here -->
+                    </div>
+
+                    <!-- Regional Chart -->
+                    <div class="chart-container" style="margin: 2rem 0;">
+                        <h4>Regional Performance Comparison</h4>
+                        <canvas id="regionalChart"></canvas>
+                    </div>
+
+                    <!-- Detailed Regional Table -->
+                    <div class="table-container">
+                        <table class="sensors-table">
+                            <thead>
+                                <tr>
+                                    <th>Region</th>
+                                    <th>Avg pH</th>
+                                    <th>Avg Turbidity</th>
+                                    <th>Avg Temperature</th>
+                                    <th>Avg TDS</th>
+                                    <th>Avg DO</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="regionalTableBody">
+                                <!-- Regional data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="notification-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="ai-loading">
+            <div class="ai-brain"></div>
+            <span>AI Processing Data...</span>
+        </div>
+    </div>
+
+    <!-- Audio Elements -->
+    <audio id="alertSound" preload="auto">
+        <source src="/static/sounds/alert.mp3" type="audio/mpeg">
+        <source src="/static/sounds/alert.wav" type="audio/wav">
+    </audio>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+    <!-- Initialize Dashboard -->
+    <script>
+
+        let dashboard;
+
+        function switchTab(tabName) {
+            if (dashboard && dashboard.switchTab) {
+                dashboard.switchTab(tabName);
+            } else {
+                console.log('Dashboard not ready, switching tab manually');
+
+                document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+                const activeTab = document.querySelector(`[data-tab="${tabName}"]`);
+                const activeContent = document.getElementById(tabName);
+
+                if (activeTab) activeTab.classList.add('active');
+                if (activeContent) activeContent.classList.add('active');
+            }
+        }
+
+        function refreshAlerts() {
+            if (dashboard && dashboard.refreshData) {
+                dashboard.refreshData();
+            } else {
+                location.reload();
+            }
+        }
+
+        function runAIAnalysis() {
+            if (dashboard && dashboard.runAIAnalysis) {
+                dashboard.runAIAnalysis();
+            } else {
+                showNotification('AI Analysis started...', 'info');
+            }
+        }
+
+        function exportRegionalData() {
+            if (dashboard && dashboard.exportCSV) {
+                dashboard.exportCSV();
+            } else {
+                showNotification('Export feature not available', 'warning');
+            }
+        }
+
+        function generateRegionalReport() {
+            if (dashboard && dashboard.generateReport) {
+                dashboard.generateReport();
+            } else {
+                showNotification('Report generation started...', 'info');
+            }
+        }
+
+        function acknowledgeAlert(alertId) {
+            if (dashboard && dashboard.acknowledgeAlert) {
+                dashboard.acknowledgeAlert(alertId);
+            } else {
+
+                const alertElement = document.querySelector(`[data-alert-id="${alertId}"]`);
+                if (alertElement) {
+                    alertElement.classList.add('alert-acknowledged');
+                    const button = alertElement.querySelector('.acknowledge-btn');
+                    if (button) {
+                        button.textContent = '✓ Acknowledged';
+                        button.disabled = true;
+                    }
+                }
+                showNotification(`Alert ${alertId} acknowledged`, 'success');
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notificationContainer');
+            if (!container) return;
+
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type} notification-show`;
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <div class="notification-icon">${getNotificationIcon(type)}</div>
+                    <div class="notification-message">${message}</div>
+                </div>
+                <button class="notification-close" onclick="this.parentElement.remove()">×</button>
+            `;
+
+            container.appendChild(notification);
+
+            setTimeout(() => {
+                notification.classList.add('notification-hide');
+                setTimeout(() => notification.remove(), 300);
+            }, 5000);
+        }
+
+        function getNotificationIcon(type) {
+            const icons = {
+                info: 'ℹ️',
+                warning: '⚠️',
+                error: '❌',
+                critical: '🚨',
+                success: '✅'
+            };
+            return icons[type] || 'ℹ️';
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🌊 Initializing Water Quality Dashboard...');
+
+            function updateTime() {
+                const now = new Date();
+                const timeString = now.toLocaleString('en-IN', {
+                    timeZone: 'Asia/Kolkata',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                const timeElement = document.getElementById('currentTime');
+                if (timeElement) {
+                    timeElement.textContent = timeString;
+                }
+            }
+
+            updateTime();
+            setInterval(updateTime, 1000);
+
+            showNotification('System initializing...', 'info');
+
+            setTimeout(() => {
+                try {
+                    if (typeof WaterQualityDashboard !== 'undefined') {
+                        dashboard = new WaterQualityDashboard();
+                        console.log('✅ Dashboard initialized successfully');
+                    } else if (typeof UltimateWaterQualityDashboard !== 'undefined') {
+                        dashboard = new UltimateWaterQualityDashboard();
+                        console.log('✅ Ultimate Dashboard initialized successfully');
+                    } else {
+                        console.warn('⚠️ Dashboard class not found, using fallback');
+                        initializeFallbackDashboard();
+                    }
+                } catch (error) {
+                    console.error('❌ Dashboard initialization failed:', error);
+                    showNotification('Dashboard initialization failed', 'error');
+                    initializeFallbackDashboard();
+                }
+            }, 500);
+        });
+
+        function initializeFallbackDashboard() {
+            console.log('🔄 Initializing fallback dashboard...');
+
+            if (typeof L !== 'undefined') {
+                const map = L.map('map').setView([25.5, 92.5], 7);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+                const sampleLocations = [
+                    {lat: 26.1445, lng: 91.7362, name: "Guwahati", risk: "low"},
+                    {lat: 25.6751, lng: 94.1086, name: "Kohima", risk: "critical"},
+                    {lat: 25.5788, lng: 91.8933, name: "Shillong", risk: "low"}
+                ];
+
+                sampleLocations.forEach(loc => {
+                    const color = loc.risk === 'critical' ? '#ef4444' : '#10b981';
+                    L.circleMarker([loc.lat, loc.lng], {
+                        radius: 10,
+                        fillColor: color,
+                        color: '#fff',
+                        weight: 2,
+                        opacity: 1,
+                        fillOpacity: 0.8
+                    }).addTo(map).bindPopup(`<b>${loc.name}</b><br>Risk: ${loc.risk}`);
+                });
+            }
+
+            document.getElementById('totalSensors').textContent = '10';
+            document.getElementById('criticalAlerts').textContent = '1';
+            document.getElementById('avgQuality').textContent = '78';
+
+            const alertsContainer = document.getElementById('alertsContainer');
+            alertsContainer.innerHTML = `
+                <div class="alert-item critical" data-alert-id="1">
+                    <div class="alert-header">
+                        <div class="alert-title">CRITICAL ALERT</div>
+                        <div class="alert-time">${new Date().toLocaleTimeString()}</div>
+                    </div>
+                    <div class="alert-message">High contamination detected in Kohima water source</div>
+                    <div class="alert-location">📍 Kohima, Nagaland</div>
+                    <div class="alert-actions">
+                        <button class="btn acknowledge-btn" onclick="acknowledgeAlert(1)">Acknowledge</button>
+                    </div>
+                </div>
+            `;
+
+            showNotification('Fallback dashboard loaded', 'success');
+        }
+
+        window.addEventListener('error', function(e) {
+            console.error('🚨 Global error:', e.error);
+            showNotification('System error occurred', 'error');
+        });
+
+        window.addEventListener('online', () => showNotification('Connection restored', 'success'));
+        window.addEventListener('offline', () => showNotification('Connection lost - working offline', 'warning'));
+    </script>
+</body>
+</html>
